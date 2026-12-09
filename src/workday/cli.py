@@ -1,0 +1,43 @@
+"""Command-line interface for the word ladder solver."""
+
+import argparse
+import logging
+from collections.abc import Sequence
+from pathlib import Path
+
+from .solver import find_ladder, load_dictionary
+
+logger = logging.getLogger(__name__)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="workday",
+        description="Find a shortest word ladder using a UTF-8 dictionary.",
+    )
+    parser.add_argument("dictionary", type=Path, help="path to a file with one word per line")
+    parser.add_argument("start", help="starting word")
+    parser.add_argument("end", help="ending word")
+    parser.add_argument("-v", "--verbose", action="store_true", help="log dictionary details")
+    args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING,
+        format="%(levelname)s: %(message)s",
+    )
+
+    try:
+        words = load_dictionary(args.dictionary)
+    except (OSError, UnicodeError) as error:
+        parser.error(f"could not read dictionary {args.dictionary}: {error}")
+
+    logger.info("Loaded %d unique words from %s", len(words), args.dictionary)
+    try:
+        ladder = find_ladder(words, args.start, args.end)
+    except ValueError as error:
+        parser.error(str(error))
+
+    if ladder is None:
+        print(f"No path found from {args.start!r} to {args.end!r}.")
+        return 1
+    print(" -> ".join(ladder))
+    return 0

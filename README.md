@@ -1,21 +1,74 @@
+# Workday: shortest word ladders
 
-Word path game
+Workday finds a shortest route between two words by changing exactly one
+character at a time. Every word on the route, including both endpoints, must
+appear in the supplied dictionary.
 
-Problem - Word Paths
-Outline
-The problem is to find “word paths”. What this means is that you find a path from one word to
-another word, changing one letter each step, and each intermediate word must be in the
-dictionary.
-We tend to use the dictionary file on a unix/linux/mac in /usr/share/dict/words. If you do not
-have a copy of this file, please let us know.
-Some example solutions:
-rial ­> real ­> feal ­> foal ­> foul ­> foud
-dung ­> dunt ­> dent ­> gent ­> geet ­> geez
-jehu ­> jesu ­> jest ­> gest ­> gent ­> gena ­> guna ­> guha
-yagi ­> yali ­> pali ­> palp ­> paup ­> plup ­> blup
-bitt ­> butt ­> burt ­> bert ­> berm ­> berm ­> germ ­> geum ­> meum
-jina ­> pina ­> pint ­> pent ­> peat ­> prat ­> pray
-fike ­> fire ­> fare ­> care ­> carp ­> camp
-The program should take as input the path to the word file, a start word and an end word and
-print out at least one path from start to end, or something indicating there is no possible path if
-appropiate.
+## Run it
+
+Workday needs Python 3.10 or newer and has no third-party runtime dependencies.
+From a copy of this repository, use the sample dictionary to try it without
+installing anything:
+
+```console
+$ python3 src/wordpaths.py resources/test.txt cat dog
+cat -> cot -> cog -> dog
+```
+
+To install the command in a virtual environment:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install .
+workday --help
+workday resources/test.txt cat dog
+```
+
+`python -m workday` is equivalent to the installed command. The argument
+order is `DICTIONARY START END`. Relative dictionary paths are resolved from
+your current directory. You can supply your own file, or use
+`/usr/share/dict/words` if your system has it.
+
+## Dictionary and output
+
+Use a UTF-8 text file with one word per line. A leading UTF-8 BOM is accepted;
+blank lines, surrounding whitespace and duplicate entries are ignored.
+Matching is case-sensitive. A substitution changes one Unicode code point;
+the solver does not fold case or normalize Unicode.
+
+| Exit status | Meaning |
+| --- | --- |
+| `0` | Success: one shortest ladder is printed to stdout. Identical valid endpoints give a one-word ladder. `--help` also exits successfully. |
+| `1` | Both endpoints exist, but no ladder is possible (including when their lengths differ). A no-path message is printed to stdout. |
+| `2` | The arguments or dictionary are invalid, or an endpoint is missing. The diagnostic goes to stderr. |
+
+Use `--verbose` to log dictionary-loading details to stderr without mixing
+them into the solver output.
+
+## How it works
+
+The solver groups words of the relevant length by what remains when a
+character at a specific position is removed. Words in one group are neighbors.
+Breadth-first search expands these groups in order of distance from the start,
+records each word's predecessor on first visit, and reconstructs the route
+from those records. If more than one shortest route exists, traversal order
+selects a deterministic result. The dictionary is reread for each command;
+there is no persisted graph or cache to load or update.
+
+The package also exposes `load_dictionary(path)` and
+`find_ladder(words, start, end)`. The latter returns a list of words or
+`None` if no route exists, and raises `ValueError` for missing endpoints.
+
+## Development
+
+From the repository root, in the activated environment:
+
+```sh
+python -m pip install '.[dev]'
+python -m ruff check .
+python -m unittest discover -v
+```
+
+GitHub Actions runs lint, the tests, and an installed-command smoke test on
+Python 3.10 and 3.14.
