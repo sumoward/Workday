@@ -43,5 +43,15 @@ Temporary Items
 .apdisk
 
 
-*.pyc
+# Python tooling and local environments
 __pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# IDE settings and legacy graph cache
+.idea/
+resources/graphs.pkl

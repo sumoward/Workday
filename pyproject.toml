@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workday"
+version = "0.1.0"
+description = "Find a shortest word ladder in a supplied dictionary."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff==0.11.13"]
+
+[project.scripts]
+workday = "workday.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["workday"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
