@@ -10,6 +10,13 @@ from .solver import find_ladder, load_dictionary
 logger = logging.getLogger(__name__)
 
 
+def _print_result(result: str) -> None:
+    try:
+        print(result)
+    except UnicodeEncodeError as error:
+        print(result.encode(error.encoding, errors="backslashreplace").decode(error.encoding))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="workday",
@@ -43,7 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(str(error))
 
     if ladder is None:
-        print(f"No path found from {args.start!r} to {args.end!r}.")
+        _print_result(f"No path found from {args.start!r} to {args.end!r}.")
         return 1
-    print(" -> ".join(ladder))
+    _print_result(" -> ".join(ladder))
     return 0

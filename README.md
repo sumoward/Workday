@@ -45,8 +45,9 @@ the solver does not fold case or normalize Unicode.
 | `1` | Both endpoints exist, but no ladder is possible (including when their lengths differ). A no-path message is printed to stdout. |
 | `2` | The arguments or dictionary are invalid, or an endpoint is missing. The diagnostic goes to stderr. |
 
-Use `--verbose` to log dictionary-loading details to stderr without mixing
-them into the solver output.
+If stdout cannot encode a character, Workday prints a backslash escape for it
+(for example, `\xe9` for `é`). Use `--verbose` to log dictionary-loading
+details to stderr without mixing them into the solver output.
 
 ## How it works
 

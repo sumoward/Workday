@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import unittest
@@ -10,11 +11,12 @@ FIXTURE = ROOT / "resources" / "test.txt"
 
 class TestCLI(unittest.TestCase):
     def run_cli(
-        self, *args: str | Path, cwd: str | Path = ROOT
+        self, *args: str | Path, cwd: str | Path = ROOT, env: dict[str, str] | None = None
     ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, "-m", "workday", *args],
             cwd=cwd,
+            env=env,
             capture_output=True,
             text=True,
             check=False,
@@ -79,6 +81,21 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "café -> cafe -> safe\n")
         self.assertEqual(result.stderr, "")
+
+    def test_ascii_stdout_escapes_unencodable_characters(self):
+        env = {**os.environ, "PYTHONIOENCODING": "ascii:strict"}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "words.txt"
+            path.write_text("café\ncafe\nsafe\nnote\n", encoding="latin-1")
+            for end, code, output in (
+                ("safe", 0, r"caf\xe9 -> cafe -> safe"),
+                ("note", 1, r"No path found from 'caf\xe9' to 'note'."),
+            ):
+                with self.subTest(end=end):
+                    result = self.run_cli("--encoding", "latin-1", path, "café", end, env=env)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(result.stdout, output + "\n")
+                    self.assertEqual(result.stderr, "")
 
     def test_help(self):
         result = self.run_cli("--help")
