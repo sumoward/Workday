@@ -2,6 +2,7 @@
 
 import argparse
 import logging
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -13,8 +14,9 @@ logger = logging.getLogger(__name__)
 def _print_result(result: str) -> None:
     try:
         print(result)
-    except UnicodeEncodeError as error:
-        print(result.encode(error.encoding, errors="backslashreplace").decode(error.encoding))
+    except UnicodeEncodeError:
+        encoding = sys.stdout.encoding or "ascii"
+        print(result.encode(encoding, errors="backslashreplace").decode(encoding))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
