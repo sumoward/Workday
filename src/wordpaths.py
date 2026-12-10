@@ -89,7 +89,7 @@ class WordPath:
         """
         # check if we have persisted the graph for this dictionary path in our pickle file
         with open(self.pickle_path, 'rb') as file:
-            self.cached_graphs = pickle.load(file)
+            self.cached_graphs = pickle.load(file, encoding='latin1')
 
         if self.path in self.cached_graphs:
             self.graph = self.cached_graphs[self.path]
