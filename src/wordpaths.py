@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
+r"""
 
-PYTHON  VERSION 2.7.10
+PYTHON  VERSION 3.15
 
 Problem - Word Paths
 Outline
@@ -76,11 +76,11 @@ class WordPath:
             Read in the dictionary from the supplied path
         """
         try:
-            print self.path
-            with open(self.path) as inputfile:
+            print(self.path)
+            with open(self.path, encoding='latin-1') as inputfile:
                 self.dictionary = inputfile.read().splitlines()
         except IOError:
-            print 'A valid path for the Dictionary was not supplied.'
+            print('A valid path for the Dictionary was not supplied.')
 
     def graph_exists(self):
         """
@@ -89,7 +89,7 @@ class WordPath:
         """
         # check if we have persisted the graph for this dictionary path in our pickle file
         with open(self.pickle_path, 'rb') as file:
-            self.cached_graphs = pickle.load(file)
+            self.cached_graphs = pickle.load(file, encoding='latin1')
 
         if self.path in self.cached_graphs:
             self.graph = self.cached_graphs[self.path]
@@ -113,19 +113,19 @@ class WordPath:
             There are 58,110 words of average length 5.1 and we substitute in all the letters of the alphabet
         """
 
-        alphabet = string.lowercase
+        alphabet = string.ascii_lowercase
         # Out of curiosity we will check how long creating a graph takes
-        print 'START: ' + time.ctime()
+        print('START: ' + time.ctime())
         for word in self.dictionary:
             for i in range(len(word)):
                 # change 1 character
                 for char in alphabet:
                     change = word[:i] + char + word[i + 1:]
                     if change in self.dictionary and change != word:
-                        print time.ctime()
+                        print(time.ctime())
                         self.graph[word].append(change)
 
-        print 'END: ' + time.ctime()
+        print('END: ' + time.ctime())
         self.persist_graph()
 
     def search_graph(self):
@@ -161,22 +161,22 @@ class WordPath:
         if self.path:
             self.import_dictionary()
         else:
-            print "No dictionary path was supplied."
+            print("No dictionary path was supplied.")
             return
         if self.start_word == self.end_word:
-            print "Your starting word and ending word are identitical : " + self.start_word
+            print("Your starting word and ending word are identitical : " + self.start_word)
             return
 
         # check the Start and end words are in the Imported Dictionary
         if not self.are_valid_words():
-            print "You have not chosen valid words for the supplied dictionary: " + self.start_word + ', ' + self.end_word
+            print("You have not chosen valid words for the supplied dictionary: " + self.start_word + ', ' + self.end_word)
         else:
             # if we have not created a graph for the dictionary and persisted it, create it now
             if not self.graph_exists():
                 self.create_graph()
             # search for our path
             self.search_graph()
-            print self.__str__()
+            print(self.__str__())
             return self.__str__()
 
 
@@ -185,4 +185,4 @@ if __name__ == "__main__":
     try:
         WordPath(sys.argv[1], sys.argv[2], sys.argv[3])
     except:
-        print 'Please supply valid arguments.'
+        print('Please supply valid arguments.')
