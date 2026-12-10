@@ -77,7 +77,7 @@ class WordPath:
         """
         try:
             print(self.path)
-            with open(self.path) as inputfile:
+            with open(self.path, encoding='latin-1') as inputfile:
                 self.dictionary = inputfile.read().splitlines()
         except IOError:
             print('A valid path for the Dictionary was not supplied.')
