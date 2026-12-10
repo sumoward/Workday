@@ -3,13 +3,17 @@
 from collections import defaultdict, deque
 from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Literal
 
 Pattern = tuple[int, str, str]
+DictionaryEncoding = Literal["utf-8", "latin-1"]
 
 
-def load_dictionary(path: str | Path) -> set[str]:
-    """Read nonempty, stripped UTF-8 lines, ignoring duplicates."""
-    with Path(path).open(encoding="utf-8-sig") as stream:
+def load_dictionary(
+    path: str | Path, *, encoding: DictionaryEncoding = "utf-8"
+) -> set[str]:
+    """Read nonempty, stripped dictionary lines, ignoring duplicates."""
+    with Path(path).open(encoding="utf-8-sig" if encoding == "utf-8" else encoding) as stream:
         return {word for line in stream if (word := line.strip())}
 
 

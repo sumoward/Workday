@@ -7,6 +7,7 @@ appear in the supplied dictionary.
 ## Run it
 
 Workday needs Python 3.10 or newer and has no third-party runtime dependencies.
+The `.python-version` file pins Python 3.15 for local version managers.
 From a copy of this repository, use the sample dictionary to try it without
 installing anything:
 
@@ -32,8 +33,9 @@ your current directory. You can supply your own file, or use
 
 ## Dictionary and output
 
-Use a UTF-8 text file with one word per line. A leading UTF-8 BOM is accepted;
-blank lines, surrounding whitespace and duplicate entries are ignored.
+Use a text file with one word per line. UTF-8 is the default (with or without a
+BOM). For older Latin-1 dictionaries, pass `--encoding latin-1`. Blank lines,
+surrounding whitespace and duplicate entries are ignored.
 Matching is case-sensitive. A substitution changes one Unicode code point;
 the solver does not fold case or normalize Unicode.
 
@@ -56,7 +58,7 @@ from those records. If more than one shortest route exists, traversal order
 selects a deterministic result. The dictionary is reread for each command;
 there is no persisted graph or cache to load or update.
 
-The package also exposes `load_dictionary(path)` and
+The package also exposes `load_dictionary(path, encoding="utf-8")` and
 `find_ladder(words, start, end)`. The latter returns a list of words or
 `None` if no route exists, and raises `ValueError` for missing endpoints.
 
@@ -71,4 +73,4 @@ python -m unittest discover -v
 ```
 
 GitHub Actions runs lint, the tests, and an installed-command smoke test on
-Python 3.10 and 3.14.
+Python 3.10 and 3.15.

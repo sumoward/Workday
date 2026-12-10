@@ -71,6 +71,15 @@ class TestCLI(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
 
+    def test_latin1_dictionary(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "words.txt"
+            path.write_text("café\ncafe\nsafe\n", encoding="latin-1")
+            result = self.run_cli("--encoding", "latin-1", path, "café", "safe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "café -> cafe -> safe\n")
+        self.assertEqual(result.stderr, "")
+
     def test_help(self):
         result = self.run_cli("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
