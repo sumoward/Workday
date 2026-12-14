@@ -75,3 +75,14 @@ python -m unittest discover -v
 
 GitHub Actions runs lint, the tests, and an installed-command smoke test on
 Python 3.10 and 3.15.
+
+## Documentation
+
+- [Wiki seed pages](wiki/Home.md) in this repository (to be published to the GitHub wiki)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
